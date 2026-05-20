@@ -52,7 +52,7 @@
                         @csrf
                         @method('PATCH')
                         <select name="status" onchange="this.form.submit()" style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ddd;
-                            @if($appointment->status == 'confirmed') background: #d4edda; color: #155724;
+                            @if($appointment->status == 'confirmed' || $appointment->status == 'completed') background: #d4edda; color: #155724;
                             @elseif($appointment->status == 'cancelled') background: #f8d7da; color: #721c24;
                             @else background: #fff3cd; color: #856404;
                             @endif">

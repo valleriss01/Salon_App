@@ -27,9 +27,12 @@ Route::prefix('client')->name('client.')->middleware(['auth', 'role:client'])->g
 
 Route::prefix('master')->name('master.')->middleware(['auth', 'role:master'])->group(function () {
     Route::get('/schedule', [MasterController::class, 'schedule'])->name('schedule');
+    
     Route::get('/leave-form', [MasterController::class, 'leaveForm'])->name('leave.form');
     Route::post('/leave', [MasterController::class, 'storeLeave'])->name('leave.store');
     Route::get('/my-leaves', [MasterController::class, 'myLeaves'])->name('leaves');
+    
+    Route::get('/earnings', [MasterController::class, 'earnings'])->name('earnings');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -50,4 +53,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     
     Route::get('/leaves', [AdminController::class, 'leaves'])->name('leaves');
     Route::patch('/leaves/{leave}', [AdminController::class, 'updateLeave'])->name('leaves.update');
+    
+    Route::get('/earnings', [AdminController::class, 'earnings'])->name('earnings');
+    Route::get('/earnings/export', [AdminController::class, 'exportEarnings'])->name('earnings.export');
 });

@@ -15,7 +15,7 @@
                 <p>Дата: {{ \Carbon\Carbon::parse($appointment->appointment_date)->format('d.m.Y') }} в {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('H:i') }}</p>
                 <p>Статус: 
                     <span style="
-                        @if($appointment->status == 'confirmed') color: green;
+                        @if($appointment->status == 'confirmed' || $appointment->status == 'completed') color: green;
                         @elseif($appointment->status == 'cancelled') color: red;
                         @else color: orange;
                         @endif

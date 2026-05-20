@@ -41,4 +41,16 @@ class Master extends Model
             ->where('end_date', '>=', $date)
             ->exists();
     }
+
+    public function getEarnings($startDate, $endDate)
+    {
+        return (float) $this->appointments()
+            ->where('status', 'completed')
+            ->whereBetween('appointment_date', [$startDate, $endDate])
+            ->with('service')
+            ->get()
+            ->sum(function ($appointment) {
+                return $appointment->service->price ?? 0;
+            });
+    }
 }

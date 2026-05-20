@@ -10,6 +10,8 @@ use App\Models\Appointment;
 use App\Models\MasterLeave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Exports\EarningsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
 {
@@ -191,6 +193,29 @@ class AdminController extends Controller
         return view('admin.leaves', compact('leaves'));
     }
 
+    public function earnings(Request $request)
+    {
+        $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->get('end_date', now()->endOfMonth()->toDateString());
+        
+        $masters = Master::with('user')->get();
+        
+        $earningsData = [];
+        foreach ($masters as $masterItem) {
+            $earningsData[] = [
+                'id' => $masterItem->id,
+                'name' => $masterItem->user->name,
+                'earnings' => $masterItem->getEarnings($startDate, $endDate) ?: 0,
+            ];
+        }
+        
+        usort($earningsData, fn($a, $b) => $b['earnings'] <=> $a['earnings']);
+        
+        $totalEarnings = array_sum(array_column($earningsData, 'earnings'));
+        
+        return view('admin.earnings', compact('earningsData', 'startDate', 'endDate', 'totalEarnings'));
+    }
+
     public function updateLeave(Request $request, MasterLeave $leave)
     {
         $validated = $request->validate([
@@ -205,5 +230,13 @@ class AdminController extends Controller
 
     $statusText = $validated['status'] == 'approved' ? 'одобрена' : 'отклонена';
     return back()->with('success', "Заявка {$statusText}");
+    }
+
+    public function exportEarnings(Request $request)
+    {
+        $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->get('end_date', now()->endOfMonth()->toDateString());
+        
+        return Excel::download(new EarningsExport($startDate, $endDate), 'доходы_мастеров_' . now()->format('Y-m-d') . '.xlsx');
     }
 }

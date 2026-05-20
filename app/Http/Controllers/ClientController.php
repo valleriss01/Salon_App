@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Mail;
+use App\Mail\AppointmentCreated;
 use App\Models\Service;
 use App\Models\Master;
 use App\Models\Appointment;
@@ -122,7 +124,7 @@ class ClientController extends Controller
             ])->withInput();
         }
 
-        Appointment::create([
+        $appointment = Appointment::create([
             'client_id' => Auth::id(),
             'service_id' => $validated['service_id'],
             'master_id' => $validated['master_id'],
@@ -130,6 +132,12 @@ class ClientController extends Controller
             'appointment_time' => $validated['appointment_time'],
             'status' => 'pending',
         ]);
+
+        try {
+            Mail::to($appointment->client->email)->send(new AppointmentCreated($appointment));
+        } catch (\Exception $e) {
+            \Log::error('Ошибка отправки письма: ' . $e->getMessage());
+        }
 
         return redirect()->route('client.dashboard')->with('success', 'Запись создана!');
     }

@@ -89,7 +89,7 @@
             display: none;
             position: absolute;
             background: white;
-            min-width: 160px;
+            min-width: 180px;
             box-shadow: 0 8px 16px rgba(0,0,0,0.1);
             border-radius: 8px;
             z-index: 1;
@@ -221,6 +221,9 @@
                             <a href="{{ route('admin.leaves') }}" class="{{ request()->routeIs('admin.leaves*') ? 'active' : '' }}">
                                 Заявки мастеров
                             </a>
+                            <a href="{{ route('admin.earnings') }}" class="{{ request()->routeIs('admin.earnings*') ? 'active' : '' }}">
+                                Доходы мастеров
+                            </a>
                         </div>
                     </div>
                 @endif
@@ -229,11 +232,14 @@
                     <a href="{{ route('master.schedule') }}" class="{{ request()->routeIs('master.schedule*') ? 'active' : '' }}">
                         Моё расписание
                     </a>
-                    <a href="{{ route('master.leave.form') }}" class="{{ request()->routeIs('master.leave*') ? 'active' : '' }}">
+                    <a href="{{ route('master.leave.form') }}" class="{{ request()->routeIs('master.leave.form') ? 'active' : '' }}">
                         Заявка на отсутствие
                     </a>
-                    <a href="{{ route('master.leaves') }}" class="{{ request()->routeIs('master.leaves*') ? 'active' : '' }}">
+                    <a href="{{ route('master.leaves') }}" class="{{ request()->routeIs('master.leaves') ? 'active' : '' }}">
                         Мои заявки
+                    </a>
+                    <a href="{{ route('master.earnings') }}" class="{{ request()->routeIs('master.earnings*') ? 'active' : '' }}">
+                        Мой доход
                     </a>
                 @endif
                 

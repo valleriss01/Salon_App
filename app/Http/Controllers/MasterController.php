@@ -53,4 +53,23 @@ class MasterController extends Controller
         $leaves = Auth::user()->master->leaves()->orderBy('created_at', 'desc')->get();
         return view('master.my-leaves', compact('leaves'));
     }
+
+    public function earnings(Request $request)
+    {
+        $master = Auth::user()->master;
+        
+        $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->get('end_date', now()->endOfMonth()->toDateString());
+        
+        $earnings = $master->getEarnings($startDate, $endDate);
+        
+        $appointments = $master->appointments()
+            ->where('status', 'completed')
+            ->whereBetween('appointment_date', [$startDate, $endDate])
+            ->with('service', 'client')
+            ->orderBy('appointment_date', 'desc')
+            ->get();
+        
+        return view('master.earnings', compact('earnings', 'startDate', 'endDate', 'appointments'));
+    }
 }
